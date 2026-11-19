@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>Студенческий планер</title></head>
+<body>
+<h1>Студенческий планер</h1>
+
+<form action="/api/tasks" method="post">
+<input type="text" name="title" placeholder="Название задачи" required>
+<input type="date" name="deadline" required>
+<select name="priority">
+<option value="низкий">Низкий</option>
+<option value="средний" selected>Средний</option>
+<option value="высокий">Высокий</option>
+</select>
+<button type="submit">Создать задачу</button>
+</form>
+
+<h2>Список задач</h2>
+<p><a href="/api/tasks">Посмотреть задачи (JSON)</a></p>
+</body>
+</html>
