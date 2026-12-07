@@ -32,3 +32,10 @@ uvicorn app.main:app --reload
 - POST /api/tasks            — создать задачу (title, deadline, priority)
 - POST /api/tasks/{id}/done  — отметить выполненной
 - GET  /api/model-check      — проверка запроса к Ollama
+
+## Десктопное приложение (macOS)
+
+pip install -r requirements-desktop.txt
+python app/desktop.py
+
+Откроется отдельное окно приложения (pywebview) — сервер поднимается автоматически.
