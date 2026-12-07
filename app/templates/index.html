@@ -1,21 +1,146 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta charset="utf-8"><title>Студенческий планер</title></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студенческий планер</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f6fb; color: #1c2333; min-height: 100vh;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 26px; }
+  header span { color: #8a93a6; font-size: 14px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(20,30,60,.08); margin-bottom: 16px;
+  }
+  form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; }
+  input, select, button {
+    font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #dfe4ee;
+    background: #fff; color: inherit;
+  }
+  input:focus, select:focus { outline: 2px solid #4f7cff; border-color: transparent; }
+  button {
+    background: #4f7cff; color: #fff; border: none; cursor: pointer; font-weight: 600;
+  }
+  button:hover { background: #3d68e8; }
+  .tasks { list-style: none; }
+  .task {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 4px; border-bottom: 1px solid #eef1f7;
+  }
+  .task:last-child { border-bottom: none; }
+  .task .check {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c6cde0;
+    display: grid; place-items: center; cursor: pointer; flex: none; color: transparent;
+    font-size: 13px; user-select: none;
+  }
+  .task .check:hover { border-color: #4f7cff; }
+  .task.done .check { background: #22b573; border-color: #22b573; color: #fff; }
+  .task .title { flex: 1; font-weight: 600; }
+  .task.done .title { text-decoration: line-through; color: #9aa3b5; }
+  .badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  }
+  .p-high { background: #ffe3e3; color: #d33; }
+  .p-mid  { background: #fff3d6; color: #b07a00; }
+  .p-low  { background: #e3f2ff; color: #2b6cb0; }
+  .due { font-size: 13px; color: #8a93a6; white-space: nowrap; }
+  .due.over { color: #d33; font-weight: 700; }
+  .empty { text-align: center; color: #8a93a6; padding: 28px 0; }
+  #msg { min-height: 20px; font-size: 14px; color: #d33; margin-top: 8px; }
+  @media (max-width: 640px) {
+    form { grid-template-columns: 1fr 1fr; }
+    form button { grid-column: 1 / -1; }
+  }
+</style>
+</head>
 <body>
-<h1>Студенческий планер</h1>
+<div class="wrap">
+  <header>
+    <h1>📚 Студенческий планер</h1>
+    <span>учебные задачи и дедлайны</span>
+  </header>
 
-<form action="/api/tasks" method="post">
-<input type="text" name="title" placeholder="Название задачи" required>
-<input type="date" name="deadline" required>
-<select name="priority">
-<option value="низкий">Низкий</option>
-<option value="средний" selected>Средний</option>
-<option value="высокий">Высокий</option>
-</select>
-<button type="submit">Создать задачу</button>
-</form>
+  <div class="card">
+    <form id="taskForm">
+      <input type="text" name="title" placeholder="Название задачи" required>
+      <input type="date" name="deadline" required>
+      <select name="priority">
+        <option value="низкий">Низкий</option>
+        <option value="средний" selected>Средний</option>
+        <option value="высокий">Высокий</option>
+      </select>
+      <button type="submit">+ Добавить</button>
+    </form>
+    <div id="msg"></div>
+  </div>
 
-<h2>Список задач</h2>
-<p><a href="/api/tasks">Посмотреть задачи (JSON)</a></p>
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:8px">Задачи</h2>
+    <ul class="tasks" id="taskList"></ul>
+    <div class="empty" id="empty" hidden>Задач пока нет — добавьте первую ✨</div>
+  </div>
+</div>
+
+<script>
+const list = document.getElementById('taskList');
+const empty = document.getElementById('empty');
+const msg = document.getElementById('msg');
+const form = document.getElementById('taskForm');
+
+const pClass = { 'высокий': 'p-high', 'средний': 'p-mid', 'низкий': 'p-low' };
+
+function fmtDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+function isOverdue(t) {
+  return !t.done && t.deadline < new Date().toISOString().slice(0, 10);
+}
+
+async function load() {
+  const tasks = await (await fetch('/api/tasks')).json();
+  tasks.sort((a, b) => a.deadline.localeCompare(b.deadline) || a.id - b.id);
+  list.innerHTML = '';
+  empty.hidden = tasks.length > 0;
+  for (const t of tasks) {
+    const li = document.createElement('li');
+    li.className = 'task' + (t.done ? ' done' : '');
+    li.innerHTML = `
+      <span class="check" data-id="${t.id}" title="Отметить выполненной">✓</span>
+      <span class="title"></span>
+      <span class="badge ${pClass[t.priority] || 'p-mid'}"></span>
+      <span class="due ${isOverdue(t) ? 'over' : ''}"></span>`;
+    li.querySelector('.title').textContent = t.title;
+    li.querySelector('.badge').textContent = t.priority;
+    li.querySelector('.due').textContent =
+      fmtDate(t.deadline) + (isOverdue(t) ? ' · просрочено' : '');
+    list.appendChild(li);
+  }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.textContent = '';
+  const fd = new FormData(form);
+  const res = await fetch('/api/tasks', { method: 'POST', body: fd });
+  if (res.ok) { form.reset(); await load(); }
+  else msg.textContent = 'Не удалось сохранить задачу, попробуйте позже';
+});
+
+list.addEventListener('click', async (e) => {
+  const chk = e.target.closest('.check');
+  if (!chk) return;
+  await fetch(`/api/tasks/${chk.dataset.id}/done`, { method: 'POST' });
+  await load();
+});
+
+load();
+</script>
 </body>
 </html>
