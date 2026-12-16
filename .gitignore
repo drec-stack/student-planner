@@ -4,3 +4,4 @@ __pycache__/
 StudentPlanner.app/
 planner.db
 .playwright-cli/
+~$*
