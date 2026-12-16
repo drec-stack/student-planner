@@ -4,143 +4,852 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Студенческий планер</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 23V9h7a5 5 0 0 1 0 10h-4v4h-3zm3-7h4a2 2 0 0 0 0-4h-4v4z' fill='white'/%3E%3C/svg%3E">
 <style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --surface-3: #eef0f4;
+    --ink: #111827;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --border: #e7e9ee;
+    --border-strong: #d6dae1;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef0fe;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --err: #dc2626;
+    --err-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow-card: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.05);
+    --shadow-pop: 0 4px 12px -2px rgba(16,24,40,.08), 0 2px 4px -2px rgba(16,24,40,.04);
+    --ring: 0 0 0 3px rgba(79,70,229,.16);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0f14; --surface: #15181f; --surface-2: #1a1e27; --surface-3: #232833;
+      --ink: #eef0f4; --muted: #9aa3b2; --faint: #6b7280;
+      --border: #242936; --border-strong: #333a4a;
+      --accent: #818cf8; --accent-hover: #6366f1; --accent-soft: #232049;
+      --ok: #34d399; --ok-soft: #06251c; --err: #f87171; --err-soft: #331316;
+      --warn: #fbbf24; --warn-soft: #33270a;
+      --shadow-card: 0 1px 2px rgba(0,0,0,.35);
+      --shadow-pop: 0 8px 24px -4px rgba(0,0,0,.5);
+      --ring: 0 0 0 3px rgba(129,140,248,.22);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0f14; --surface: #15181f; --surface-2: #1a1e27; --surface-3: #232833;
+    --ink: #eef0f4; --muted: #9aa3b2; --faint: #6b7280;
+    --border: #242936; --border-strong: #333a4a;
+    --accent: #818cf8; --accent-hover: #6366f1; --accent-soft: #232049;
+    --ok: #34d399; --ok-soft: #06251c; --err: #f87171; --err-soft: #331316;
+    --warn: #fbbf24; --warn-soft: #33270a;
+    --shadow-card: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-pop: 0 8px 24px -4px rgba(0,0,0,.5);
+    --ring: 0 0 0 3px rgba(129,140,248,.22);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #f4f6fb; color: #1c2333; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh; line-height: 1.5;
+    font-size: 15px;
+    transition: background .25s ease, color .25s ease;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
-  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
-  header h1 { font-size: 26px; }
-  header span { color: #8a93a6; font-size: 14px; }
+  ::selection { background: var(--accent-soft); color: var(--accent); }
+  :focus-visible { outline: none; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 40px 20px 96px; }
+
+  /* ── Шапка ─────────────────────────────── */
+  header { margin-bottom: 26px; }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    box-shadow: var(--shadow-pop);
+  }
+  .brand-mark svg { width: 19px; height: 19px; }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+  header p { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    transition: background .15s var(--ease-out), color .15s var(--ease-out), border-color .15s var(--ease-out), transform .1s var(--ease-out);
+  }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .icon-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--surface-2); }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn:focus-visible { box-shadow: var(--ring); }
+  .icon-btn.danger:hover { color: var(--err); border-color: var(--err); background: var(--err-soft); }
+  .user-email {
+    font-size: 13px; color: var(--muted); max-width: 180px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ── Карточки ──────────────────────────── */
   .card {
-    background: #fff; border-radius: 14px; padding: 20px;
-    box-shadow: 0 1px 3px rgba(20,30,60,.08); margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 22px 20px;
+    box-shadow: var(--shadow-card); margin-bottom: 18px;
   }
-  form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; }
-  input, select, button {
-    font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #dfe4ee;
-    background: #fff; color: inherit;
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .card h2 { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+  .counter { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* ── Формы ─────────────────────────────── */
+  form { display: grid; grid-template-columns: minmax(0,2.2fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto; gap: 12px; align-items: end; }
+  form.cols-2 { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+
+  input, select {
+    font: inherit; font-size: 14px; color: var(--ink);
+    padding: 0 13px; height: 42px; width: 100%;
+    border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+    background: var(--surface);
+    transition: border-color .15s var(--ease-out), box-shadow .15s var(--ease-out);
   }
-  input:focus, select:focus { outline: 2px solid #4f7cff; border-color: transparent; }
+  input::placeholder { color: var(--faint); }
+  input:hover, select:hover { border-color: var(--faint); }
+  input:focus-visible, select:focus-visible {
+    outline: none; border-color: var(--accent); box-shadow: var(--ring);
+  }
+  input[type="date"] { color-scheme: light; }
+  @media (prefers-color-scheme: dark) { input[type="date"] { color-scheme: dark; } }
+  :root[data-theme="dark"] input[type="date"] { color-scheme: dark; }
+  :root[data-theme="light"] input[type="date"] { color-scheme: light; }
+
+  select {
+    appearance: none; cursor: pointer; padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%;
+    background-size: 5px 5px; background-repeat: no-repeat;
+  }
+
   button {
-    background: #4f7cff; color: #fff; border: none; cursor: pointer; font-weight: 600;
+    font: inherit; font-size: 14px; font-weight: 600;
+    height: 42px; padding: 0 18px; border: none; border-radius: var(--radius-sm);
+    cursor: pointer; white-space: nowrap;
+    transition: background .15s var(--ease-out), transform .1s var(--ease-out), box-shadow .15s var(--ease-out), opacity .15s var(--ease-out), color .15s var(--ease-out), border-color .15s var(--ease-out);
   }
-  button:hover { background: #3d68e8; }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: none; box-shadow: var(--ring); }
+  button svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: var(--shadow-pop); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: .65; cursor: wait; box-shadow: none; }
+
+  .btn-ghost {
+    background: transparent; color: var(--accent); height: auto; padding: 4px 10px;
+    font-size: 13px; border-radius: 8px;
+  }
+  .btn-ghost:hover { background: var(--accent-soft); }
+
+  .btn-ai {
+    background: var(--accent-soft); color: var(--accent); border: 1px solid transparent;
+    height: 42px; padding: 0 14px; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-ai:hover:not(:disabled) { border-color: var(--accent); }
+  .btn-ai:disabled { opacity: .6; cursor: wait; }
+  .btn-ai svg { margin: 0; }
+
+  .form-actions { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── Сообщения ─────────────────────────── */
+  #msg {
+    margin-top: 14px; min-height: 0; font-size: 13.5px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    animation: msgIn .22s var(--ease-out);
+  }
+  #msg:empty { display: none; }
+  #msg.ok  { background: var(--ok-soft); color: var(--ok); font-weight: 550; }
+  #msg.err { background: var(--err-soft); color: var(--err); font-weight: 550; }
+  #msg .hint { font-weight: 400; opacity: .85; }
+  #authMsg:empty { display: none; }
+  #authMsg { margin-top: 14px; font-size: 13.5px; padding: 10px 14px; border-radius: var(--radius-sm); }
+  #authMsg.ok  { background: var(--ok-soft); color: var(--ok); font-weight: 550; }
+  #authMsg.err { background: var(--err-soft); color: var(--err); font-weight: 550; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .spinner {
+    width: 14px; height: 14px; flex: none; border-radius: 50%;
+    border: 2px solid currentColor; border-top-color: transparent;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Прогресс недели ───────────────────── */
+  .week-progress { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin-bottom: 14px; }
+  .week-progress > div {
+    height: 100%; border-radius: 999px; background: var(--ok);
+    transition: width .35s var(--ease-out);
+  }
+
+  /* ── Списки задач ──────────────────────── */
   .tasks { list-style: none; }
   .task {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 4px; border-bottom: 1px solid #eef1f7;
+    display: flex; align-items: center; gap: 13px;
+    padding: 11px 10px; margin: 0 -10px; border-radius: var(--radius-sm);
+    transition: background .15s var(--ease-out);
+    animation: rowIn .28s var(--ease-out) backwards;
   }
-  .task:last-child { border-bottom: none; }
-  .task .check {
-    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c6cde0;
-    display: grid; place-items: center; cursor: pointer; flex: none; color: transparent;
-    font-size: 13px; user-select: none;
+  .task:hover { background: var(--surface-2); }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+  .check {
+    width: 22px; height: 22px; flex: none; border-radius: 7px;
+    border: 1.5px solid var(--border-strong); background: var(--surface);
+    cursor: pointer; display: grid; place-items: center;
+    color: transparent; padding: 0;
+    transition: all .15s var(--ease-out);
   }
-  .task .check:hover { border-color: #4f7cff; }
-  .task.done .check { background: #22b573; border-color: #22b573; color: #fff; }
-  .task .title { flex: 1; font-weight: 600; }
-  .task.done .title { text-decoration: line-through; color: #9aa3b5; }
-  .badge {
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  .check svg { width: 13px; height: 13px; }
+  .check:hover { border-color: var(--accent); box-shadow: var(--ring); }
+  .check:focus-visible { box-shadow: var(--ring); }
+  .task.done .check { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .check.pop { animation: pop .25s var(--ease-out); }
+  @keyframes pop { 50% { transform: scale(1.12); } }
+
+  .task .main { flex: 1; min-width: 0; }
+  .task .title { font-weight: 550; font-size: 14.5px; overflow-wrap: anywhere; letter-spacing: -.005em; }
+  .task.done .title { color: var(--faint); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .task .subject { font-size: 12px; color: var(--faint); margin-top: 1px; }
+
+  .prio {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    white-space: nowrap;
   }
-  .p-high { background: #ffe3e3; color: #d33; }
-  .p-mid  { background: #fff3d6; color: #b07a00; }
-  .p-low  { background: #e3f2ff; color: #2b6cb0; }
-  .due { font-size: 13px; color: #8a93a6; white-space: nowrap; }
-  .due.over { color: #d33; font-weight: 700; }
-  .empty { text-align: center; color: #8a93a6; padding: 28px 0; }
-  #msg { min-height: 20px; font-size: 14px; color: #d33; margin-top: 8px; }
+  .prio::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .p-high { background: var(--err-soft); color: var(--err); }
+  .p-mid  { background: var(--warn-soft); color: var(--warn); }
+  .p-low  { background: #eff6ff; color: #1d4ed8; }
+  @media (prefers-color-scheme: dark) {
+    .p-low { background: #0c2d57; color: #93c5fd; }
+  }
+  :root[data-theme="dark"] .p-low { background: #0c2d57; color: #93c5fd; }
+  :root[data-theme="light"] .p-low { background: #eff6ff; color: #1d4ed8; }
+
+  .due { font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+  .due .rel { display: block; font-size: 11px; font-weight: 650; }
+  .due.over { color: var(--err); }
+  .due.over .rel { color: var(--err); }
+  .due.today .rel { color: var(--warn); }
+  .due.soon .rel { color: var(--muted); }
+  .task .actions { display: flex; gap: 2px; flex: none; opacity: 0; transition: opacity .15s var(--ease-out); }
+  .task:hover .actions, .task:focus-within .actions { opacity: 1; }
+  @media (hover: none) { .task .actions { opacity: 1; } }
+
+  .icon-btn.sm { width: 30px; height: 30px; border: none; background: transparent; border-radius: 8px; color: var(--faint); }
+  .icon-btn.sm svg { width: 15px; height: 15px; }
+  .icon-btn.sm:hover { color: var(--accent); background: var(--accent-soft); }
+  .icon-btn.sm.danger:hover { color: var(--err); background: var(--err-soft); }
+  .icon-btn.sm.confirm { color: #fff; background: var(--err); width: auto; padding: 0 10px; font-size: 12px; font-weight: 650; height: 30px; }
+  .icon-btn.sm.confirm:hover { background: #b91c1c; }
+
+  /* ── Пустые и ошибочные состояния ──────── */
+  .empty {
+    text-align: center; color: var(--muted); padding: 30px 16px 26px;
+    border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+    font-size: 13.5px;
+  }
+  .empty svg { width: 26px; height: 26px; color: var(--faint); margin-bottom: 8px; }
+  .empty .empty-title { font-weight: 600; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+
+  .list-error {
+    color: var(--err); font-size: 13.5px; padding: 14px;
+    background: var(--err-soft); border-radius: var(--radius-sm);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ── Скелетон загрузки ─────────────────── */
+  .skel {
+    display: flex; align-items: center; gap: 13px;
+    padding: 12px 10px; margin: 0 -10px;
+  }
+  .skel .bar {
+    height: 13px; border-radius: 6px; background: var(--surface-3);
+    animation: shimmer 1.4s var(--ease-in-out) infinite;
+  }
+  .skel .c { width: 22px; height: 22px; border-radius: 7px; flex: none; background: var(--surface-3); animation: shimmer 1.4s var(--ease-in-out) infinite; }
+  @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* ── Экран входа ───────────────────────── */
+  .auth-wrap { max-width: 400px; margin: 0 auto; }
+  .auth-card { padding: 28px 26px 24px; }
+  .auth-tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--surface-3); padding: 4px; border-radius: 12px; }
+  .auth-tab {
+    flex: 1; height: 36px; border-radius: 9px; border: none;
+    background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px; cursor: pointer;
+    transition: background .18s var(--ease-out), color .18s var(--ease-out), box-shadow .18s var(--ease-out);
+  }
+  .auth-tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+  .auth-tab:focus-visible { box-shadow: var(--ring); }
+
+  /* ── Узкий экран ────────────────────────── */
   @media (max-width: 640px) {
-    form { grid-template-columns: 1fr 1fr; }
-    form button { grid-column: 1 / -1; }
+    .wrap { padding: 26px 14px 72px; }
+    form, form.cols-2 { grid-template-columns: 1fr 1fr; }
+    form .field:first-child, form button[type="submit"], form .form-actions, form.cols-2 .field:first-child, form.cols-2 button[type="submit"] { grid-column: 1 / -1; }
+    .task { flex-wrap: wrap; row-gap: 4px; }
+    .task .main { flex-basis: calc(100% - 36px); }
+    .due { flex-basis: 100%; text-align: left; padding-left: 35px; }
+    .header-actions .user-email { display: none; }
+  }
+  @media (max-width: 380px) {
+    form, form.cols-2 { grid-template-columns: 1fr; }
+    form .field:first-child, form button[type="submit"], form .form-actions, form.cols-2 .field:first-child, form.cols-2 button[type="submit"] { grid-column: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>📚 Студенческий планер</h1>
-    <span>учебные задачи и дедлайны</span>
-  </header>
 
-  <div class="card">
-    <form id="taskForm">
-      <input type="text" name="title" placeholder="Название задачи" required>
-      <input type="date" name="deadline" required>
-      <select name="priority">
-        <option value="низкий">Низкий</option>
-        <option value="средний" selected>Средний</option>
-        <option value="высокий">Высокий</option>
-      </select>
-      <button type="submit">+ Добавить</button>
-    </form>
-    <div id="msg"></div>
+<!-- SVG-иконки -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M11.2 2.3l2.5 2.5-8.6 8.6-3.1.6.6-3.1 8.6-8.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6.5 4V2.8c0-.4.3-.8.8-.8h1.4c.5 0 .8.4.8.8V4M4 4l.6 9.2c0 .4.4.8.8.8h5.2c.4 0 .8-.4.8-.8L12 4M6.8 7v4M9.2 7v4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 1.5l1.4 4.1L13.5 7l-4.1 1.4L8 12.5 6.6 8.4 2.5 7l4.1-1.4L8 1.5z" fill="currentColor"/><path d="M12.8 10.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z" fill="currentColor" opacity=".55"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M6 2.5H3.5A1 1 0 0 0 2.5 3.5v9a1 1 0 0 0 1 1H6M10.5 11l3.5-3-3.5-3M14 8H6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 16 16"><path d="M2.5 13V3h5.2a3.7 3.7 0 0 1 0 7.4H4.8v2.6H2.5zm2.3-4.9h2.9a1.6 1.6 0 0 0 0-3.2H4.8v3.2z" fill="currentColor"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13.5l2.2-7.4A2 2 0 0 1 7.1 4.7h9.8a2 2 0 0 1 1.9 1.4L21 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13.5h5l1.2 2h5.6l1.2-2h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="wrap">
+
+  <!-- ══ Экран входа / регистрации ══ -->
+  <div id="authView" hidden>
+    <div class="auth-wrap">
+      <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:22px">
+        <span class="brand-mark" style="width:40px;height:40px;border-radius:11px;margin:0">
+          <svg viewBox="0 0 16 16"><use href="#i-logo"/></svg>
+        </span>
+        <div style="text-align:left">
+          <h1 style="font-size:24px">Студенческий планер</h1>
+          <p style="color:var(--muted);font-size:13.5px;margin-top:1px">Войдите, чтобы видеть свои задачи и дедлайны</p>
+        </div>
+      </div>
+      <div class="card auth-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLogin">Вход</button>
+          <button type="button" class="auth-tab" id="tabRegister">Регистрация</button>
+        </div>
+        <form id="authForm" class="cols-2" novalidate>
+          <div class="field" style="grid-column:1/-1">
+            <label for="authEmail">Email</label>
+            <input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label for="authPassword">Пароль</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="Минимум 6 символов" autocomplete="current-password">
+          </div>
+          <button type="submit" id="authBtn" class="btn-primary" style="grid-column:1/-1">Войти</button>
+        </form>
+        <div id="authMsg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
 
-  <div class="card">
-    <h2 style="font-size:18px;margin-bottom:8px">Задачи</h2>
-    <ul class="tasks" id="taskList"></ul>
-    <div class="empty" id="empty" hidden>Задач пока нет — добавьте первую ✨</div>
+  <!-- ══ Основной экран ══ -->
+  <div id="mainView" hidden>
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 16 16"><use href="#i-logo"/></svg></span>
+          <div>
+            <h1>Студенческий планер</h1>
+            <p>Задачи, дедлайны и недельный обзор</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="user-email" id="userEmail"></span>
+          <button type="button" id="themeBtn" class="icon-btn" title="Сменить тему" aria-label="Сменить тему">
+            <svg viewBox="0 0 16 16" id="themeIcon"><use href="#i-sun"/></svg>
+          </button>
+          <button type="button" id="logoutBtn" class="icon-btn" title="Выйти" aria-label="Выйти">
+            <svg viewBox="0 0 16 16"><use href="#i-out"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-head"><h2 id="formTitle">Новая задача</h2></div>
+      <form id="taskForm" novalidate>
+        <div class="field">
+          <label for="title">Название задачи</label>
+          <input type="text" id="title" name="title" placeholder="Например: сдать ДЗ по математике" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="subject">Предмет</label>
+          <input type="text" id="subject" name="subject" placeholder="Математика" maxlength="100">
+        </div>
+        <div class="field">
+          <label for="deadline">Дедлайн</label>
+          <input type="date" id="deadline" name="deadline" required>
+        </div>
+        <div class="field">
+          <label for="priority">Приоритет</label>
+          <select id="priority" name="priority">
+            <option value="низкий">Низкий</option>
+            <option value="средний" selected>Средний</option>
+            <option value="высокий">Высокий</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn-primary">Добавить задачу</button>
+          <button type="button" id="aiBtn" class="btn-ai" title="Попросить локальную модель предложить приоритет">
+            <svg viewBox="0 0 16 16"><use href="#i-spark"/></svg><span>ИИ-приоритет</span>
+          </button>
+        </div>
+      </form>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Эта неделя</h2>
+          <span class="card-sub" id="weekRange"></span>
+        </div>
+        <span class="counter" id="weekCounter"></span>
+      </div>
+      <div class="week-progress" id="weekProgress" hidden><div style="width:0%"></div></div>
+      <ul class="tasks" id="weekList"></ul>
+      <div class="empty" id="weekEmpty" hidden>
+        <svg viewBox="0 0 24 24"><use href="#i-inbox"/></svg>
+        <div class="empty-title">Дедлайнов на этой неделе нет</div>
+        Отличная неделя — можно заняться тем, что не горит.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Все задачи</h2>
+        <span class="counter" id="counter"></span>
+      </div>
+      <ul class="tasks" id="taskList"></ul>
+      <div class="empty" id="empty" hidden>
+        <svg viewBox="0 0 24 24"><use href="#i-inbox"/></svg>
+        <div class="empty-title">Задач пока нет</div>
+        Добавьте первую в форме выше — она появится здесь и в обзоре недели.
+      </div>
+      <div class="list-error" id="listError" hidden>
+        <span>Не удалось загрузить список задач.</span>
+        <button type="button" id="retryBtn" class="btn-ghost">Повторить</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-const list = document.getElementById('taskList');
-const empty = document.getElementById('empty');
-const msg = document.getElementById('msg');
-const form = document.getElementById('taskForm');
+const $ = (id) => document.getElementById(id);
+const authView = $('authView'), mainView = $('mainView');
+const authForm = $('authForm'), authMsg = $('authMsg'), authBtn = $('authBtn');
+const form = $('taskForm'), submitBtn = $('submitBtn'), msg = $('msg');
+const list = $('taskList'), empty = $('empty'), listError = $('listError'), counter = $('counter');
+const weekList = $('weekList'), weekEmpty = $('weekEmpty'), weekCounter = $('weekCounter'), weekRange = $('weekRange');
+const weekProgress = $('weekProgress');
+const aiBtn = $('aiBtn'), retryBtn = $('retryBtn'), logoutBtn = $('logoutBtn'), themeBtn = $('themeBtn'), themeIcon = $('themeIcon');
 
 const pClass = { 'высокий': 'p-high', 'средний': 'p-mid', 'низкий': 'p-low' };
+const SVG = {
+  check: '<svg viewBox="0 0 16 16"><use href="#i-check"/></svg>',
+  pencil: '<svg viewBox="0 0 16 16"><use href="#i-pencil"/></svg>',
+  trash: '<svg viewBox="0 0 16 16"><use href="#i-trash"/></svg>',
+};
+let editingId = null;
+let authMode = 'login';
 
+/* ── Тема ── */
+(function initTheme() {
+  const saved = localStorage.getItem('planner-theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  syncThemeIcon();
+})();
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme;
+  const dark = cur ? cur === 'dark'
+    : matchMedia('(prefers-color-scheme: dark)').matches;
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('planner-theme', next);
+  syncThemeIcon();
+});
+function syncThemeIcon() {
+  const dark = document.documentElement.dataset.theme === 'dark' ||
+    (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  themeIcon.innerHTML = `<use href="#i-${dark ? 'sun' : 'moon'}"/>`;
+}
+
+/* ── Утилиты ── */
+const todayIso = () => new Date().toISOString().slice(0, 10);
 function fmtDate(iso) {
   const d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  return d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '');
 }
-function isOverdue(t) {
-  return !t.done && t.deadline < new Date().toISOString().slice(0, 10);
+function relLabel(t) {
+  if (t.done) return '';
+  const diff = Math.round((new Date(t.deadline + 'T00:00:00') - new Date(todayIso() + 'T00:00:00')) / 86400000);
+  if (diff < 0) return `просрочено на ${-diff} дн.`;
+  if (diff === 0) return 'сегодня';
+  if (diff === 1) return 'завтра';
+  if (diff <= 6) {
+    const d = new Date(t.deadline + 'T00:00:00');
+    return d.toLocaleDateString('ru-RU', { weekday: 'long' });
+  }
+  return '';
+}
+function dueClass(t) {
+  if (t.done) return '';
+  const diff = Math.round((new Date(t.deadline + 'T00:00:00') - new Date(todayIso() + 'T00:00:00')) / 86400000);
+  if (diff < 0) return 'over';
+  if (diff === 0) return 'today';
+  if (diff <= 3) return 'soon';
+  return '';
+}
+function esc(s) { return String(s).replace(/"/g, ''); }
+
+function showMsg(kind, html) {
+  msg.className = kind;
+  msg.innerHTML = html;
+}
+function showAuthMsg(kind, html) {
+  authMsg.className = kind;
+  authMsg.innerHTML = html;
+}
+function clearMsg() { msg.className = ''; msg.innerHTML = ''; }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || 'bad status');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+/* ── Аутентификация ── */
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('active', mode === 'login');
+  $('tabRegister').classList.toggle('active', mode === 'register');
+  authBtn.textContent = mode === 'login' ? 'Войти' : 'Создать аккаунт';
+}
+
+$('tabLogin').addEventListener('click', () => setAuthMode('login'));
+$('tabRegister').addEventListener('click', () => setAuthMode('register'));
+
+authForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!authForm.reportValidity()) return;
+  authMsg.className = ''; authMsg.innerHTML = '';
+  authBtn.disabled = true;
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  try {
+    await api(authMode === 'login' ? '/api/login' : '/api/register', {
+      method: 'POST', body: { email, password },
+    });
+    await boot();
+  } catch (err) {
+    showAuthMsg('err', '⚠ ' + (err.message || 'Не удалось войти. Попробуйте ещё раз.'));
+  } finally {
+    authBtn.disabled = false;
+  }
+});
+
+logoutBtn.addEventListener('click', async () => {
+  try { await api('/api/logout', { method: 'POST' }); } catch (e) {}
+  location.reload();
+});
+
+/* ── Задачи ── */
+
+function skelRows(n) {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div');
+    d.className = 'skel';
+    d.innerHTML = `<span class="c"></span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span class="bar" style="width:${55 - i * 8}%"></span>
+        <span class="bar" style="width:${30 + i * 6}%;height:10px"></span>
+      </div>
+      <span class="bar" style="width:52px"></span>`;
+    frag.appendChild(d);
+  }
+  return frag;
+}
+
+function taskRow(t, i, withActions) {
+  const li = document.createElement('li');
+  li.className = 'task' + (t.done ? ' done' : '');
+  li.style.animationDelay = Math.min(i * 25, 200) + 'ms';
+  li.dataset.id = t.id;
+  const subjectHtml = t.subject ? `<div class="subject"></div>` : '';
+  const rel = relLabel(t);
+  const dueHtml = rel
+    ? `<span class="due ${dueClass(t)}">${fmtDate(t.deadline)}<span class="rel">${rel}</span></span>`
+    : `<span class="due ${dueClass(t)}">${fmtDate(t.deadline)}</span>`;
+  li.innerHTML = `
+    <button type="button" class="check" data-id="${t.id}"
+            aria-label="${t.done ? 'Вернуть в работу' : 'Отметить выполненной'}: ${esc(t.title)}"
+            title="${t.done ? 'Вернуть в работу' : 'Отметить выполненной'}">${SVG.check}</button>
+    <div class="main">
+      <div class="title"></div>${subjectHtml}
+    </div>
+    <span class="prio ${pClass[t.priority] || 'p-mid'}"></span>
+    ${dueHtml}
+    ${withActions ? `<span class="actions">
+      <button type="button" class="icon-btn sm edit" data-id="${t.id}" title="Редактировать" aria-label="Редактировать задачу">${SVG.pencil}</button>
+      <button type="button" class="icon-btn sm danger del" data-id="${t.id}" title="Удалить" aria-label="Удалить задачу">${SVG.trash}</button>
+    </span>` : ''}`;
+  li.querySelector('.title').textContent = t.title;
+  if (t.subject) li.querySelector('.subject').textContent = t.subject;
+  li.querySelector('.prio').textContent = t.priority;
+  return li;
 }
 
 async function load() {
-  const tasks = await (await fetch('/api/tasks')).json();
-  tasks.sort((a, b) => a.deadline.localeCompare(b.deadline) || a.id - b.id);
   list.innerHTML = '';
-  empty.hidden = tasks.length > 0;
-  for (const t of tasks) {
-    const li = document.createElement('li');
-    li.className = 'task' + (t.done ? ' done' : '');
-    li.innerHTML = `
-      <span class="check" data-id="${t.id}" title="Отметить выполненной">✓</span>
-      <span class="title"></span>
-      <span class="badge ${pClass[t.priority] || 'p-mid'}"></span>
-      <span class="due ${isOverdue(t) ? 'over' : ''}"></span>`;
-    li.querySelector('.title').textContent = t.title;
-    li.querySelector('.badge').textContent = t.priority;
-    li.querySelector('.due').textContent =
-      fmtDate(t.deadline) + (isOverdue(t) ? ' · просрочено' : '');
-    list.appendChild(li);
+  list.appendChild(skelRows(3));
+  try {
+    const [tasks, week] = await Promise.all([api('/api/tasks'), api('/api/week')]);
+    listError.hidden = true;
+    tasks.sort((a, b) => a.deadline.localeCompare(b.deadline) || a.id - b.id);
+    list.innerHTML = '';
+    empty.hidden = tasks.length > 0;
+    const active = tasks.filter(t => !t.done).length;
+    counter.textContent = tasks.length
+      ? `осталось: ${active} из ${tasks.length}`
+      : '';
+    tasks.forEach((t, i) => list.appendChild(taskRow(t, i, true)));
+
+    weekRange.textContent = fmtDate(week.week_start) + ' — ' + fmtDate(week.week_end);
+    weekList.innerHTML = '';
+    weekEmpty.hidden = week.tasks.length > 0;
+    weekCounter.textContent = week.tasks.length ? `${week.tasks.length} шт.` : '';
+    const doneInWeek = week.tasks.filter(t => t.done).length;
+    weekProgress.hidden = week.tasks.length === 0;
+    if (week.tasks.length) {
+      weekProgress.firstElementChild.style.width =
+        Math.round(doneInWeek / week.tasks.length * 100) + '%';
+      weekCounter.textContent = `${doneInWeek} из ${week.tasks.length} выполнено`;
+    }
+    week.tasks.forEach((t, i) => weekList.appendChild(taskRow(t, i, false)));
+  } catch (e) {
+    if (e.status === 401) { location.reload(); return; }
+    list.innerHTML = '';
+    empty.hidden = true;
+    counter.textContent = '';
+    listError.hidden = false;
   }
+}
+
+function resetForm() {
+  editingId = null;
+  form.reset();
+  $('formTitle').textContent = 'Новая задача';
+  submitBtn.textContent = 'Добавить задачу';
 }
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  msg.textContent = '';
-  const fd = new FormData(form);
-  const res = await fetch('/api/tasks', { method: 'POST', body: fd });
-  if (res.ok) { form.reset(); await load(); }
-  else msg.textContent = 'Не удалось сохранить задачу, попробуйте позже';
+  if (!form.reportValidity()) return;
+  clearMsg();
+  const payload = {
+    title: $('title').value.trim(),
+    subject: $('subject').value.trim(),
+    deadline: $('deadline').value,
+    priority: $('priority').value,
+  };
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<span class="spinner"></span>Сохраняем…';
+  try {
+    if (editingId) {
+      const task = await api('/api/tasks/' + editingId, { method: 'PUT', body: payload });
+      resetForm();
+      showMsg('ok', '✓ Задача «' + task.title + '» обновлена');
+    } else {
+      const task = await api('/api/tasks', { method: 'POST', body: payload });
+      form.reset();
+      showMsg('ok', '✓ Задача «' + task.title + '» добавлена');
+    }
+    await load();
+  } catch (err) {
+    if (err.status === 401) { location.reload(); return; }
+    showMsg('err', '⚠ ' + (err.message || 'Не удалось сохранить задачу. <span class="hint">Проверьте соединение и попробуйте ещё раз — введённые данные сохранены.</span>'));
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = editingId ? 'Сохранить изменения' : 'Добавить задачу';
+  }
+});
+
+aiBtn.addEventListener('click', async () => {
+  const title = $('title').value.trim();
+  const deadline = $('deadline').value;
+  if (!title || !deadline) {
+    showMsg('err', '⚠ Сначала заполните название и дедлайн — ИИ предложит приоритет.');
+    return;
+  }
+  aiBtn.disabled = true;
+  aiBtn.innerHTML = '<span class="spinner"></span>Думаю…';
+  try {
+    const r = await api('/api/suggest-priority', {
+      method: 'POST',
+      body: { title, subject: $('subject').value.trim(), deadline },
+    });
+    $('priority').value = r.priority;
+    showMsg('ok', `✨ ИИ предлагает приоритет «${r.priority}» <span class="hint">(${r.source === 'heuristic' ? 'эвристика — модель недоступна' : r.source})</span>`);
+  } catch (err) {
+    showMsg('err', '⚠ Не удалось получить подсказку. Выберите приоритет вручную.');
+  } finally {
+    aiBtn.disabled = false;
+    aiBtn.innerHTML = '<svg viewBox="0 0 16 16"><use href="#i-spark"/></svg><span>ИИ-приоритет</span>';
+  }
 });
 
 list.addEventListener('click', async (e) => {
-  const chk = e.target.closest('.check');
-  if (!chk) return;
-  await fetch(`/api/tasks/${chk.dataset.id}/done`, { method: 'POST' });
-  await load();
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  const id = btn.dataset.id;
+
+  if (btn.classList.contains('check')) {
+    btn.disabled = true;
+    btn.classList.add('pop');
+    const done = !btn.closest('.task').classList.contains('done');
+    try {
+      const task = await api(`/api/tasks/${id}/${done ? 'done' : 'reopen'}`, { method: 'POST' });
+      await load();
+      showMsg('ok', done
+        ? `✓ «${task.title}» отмечена выполненной`
+        : `↩ «${task.title}» возвращена в работу`);
+    } catch (err) {
+      showMsg('err', '⚠ Не удалось обновить задачу. Попробуйте ещё раз.');
+      await load();
+    } finally {
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  if (btn.classList.contains('edit')) {
+    try {
+      const tasks = await api('/api/tasks');
+      const t = tasks.find(x => String(x.id) === String(id));
+      if (!t) return;
+      editingId = t.id;
+      $('title').value = t.title;
+      $('subject').value = t.subject || '';
+      $('deadline').value = t.deadline;
+      $('priority').value = t.priority;
+      $('formTitle').textContent = 'Редактирование задачи';
+      submitBtn.textContent = 'Сохранить изменения';
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('title').focus();
+    } catch (err) { /* ignore */ }
+    return;
+  }
+
+  if (btn.classList.contains('del')) {
+    // двухшаговое подтверждение вместо confirm()
+    if (btn.dataset.armed !== '1') {
+      btn.dataset.armed = '1';
+      btn.classList.add('confirm');
+      btn.textContent = 'Удалить?';
+      btn.title = 'Нажмите ещё раз для подтверждения';
+      setTimeout(() => {
+        if (btn.isConnected) {
+          delete btn.dataset.armed;
+          btn.classList.remove('confirm');
+          btn.innerHTML = SVG.trash;
+          btn.title = 'Удалить';
+        }
+      }, 2600);
+      return;
+    }
+    try {
+      await api('/api/tasks/' + id, { method: 'DELETE' });
+      await load();
+      showMsg('ok', 'Задача удалена');
+    } catch (err) {
+      showMsg('err', '⚠ Не удалось удалить задачу. Попробуйте ещё раз.');
+    }
+  }
 });
 
-load();
+weekList.addEventListener('click', async (e) => {
+  const chk = e.target.closest('.check');
+  if (!chk || chk.disabled) return;
+  chk.disabled = true;
+  chk.classList.add('pop');
+  const done = !chk.closest('.task').classList.contains('done');
+  try {
+    await api(`/api/tasks/${chk.dataset.id}/${done ? 'done' : 'reopen'}`, { method: 'POST' });
+    await load();
+  } catch (err) {
+    showMsg('err', '⚠ Не удалось обновить задачу.');
+    await load();
+  } finally {
+    chk.disabled = false;
+  }
+});
+
+retryBtn.addEventListener('click', load);
+
+/* ── Старт ── */
+
+async function boot() {
+  try {
+    const me = await api('/api/me');
+    if (!me.user) {
+      authView.hidden = false;
+      return;
+    }
+    $('userEmail').textContent = me.user.email;
+    authView.hidden = true;
+    mainView.hidden = false;
+    await load();
+  } catch (e) {
+    authView.hidden = false;
+  }
+}
+boot();
 </script>
 </body>
 </html>
