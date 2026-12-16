@@ -6,6 +6,7 @@
 Дизайн: тёплая «бумажная» светлая тема + тёмный титул, серифные заголовки,
 схемы из фигур, моноширинные блоки кода, бейджи статусов.
 """
+import re
 from pathlib import Path
 
 from pptx import Presentation
@@ -140,6 +141,29 @@ def card(s, x, y, w, h, fill=CARD, line=LINE, radius=0.045):
     return rect(s, x, y, w, h, fill, line=line, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=radius)
 
 
+def grad_fill(sh, stops, angle_deg=45):
+    """Заменяет заливку фигуры на линейный градиент (a:gradFill)."""
+    from pptx.oxml.ns import qn
+    spPr = sh._element.find(qn('p:spPr'))
+    solid = spPr.find(qn('a:solidFill'))
+    idx = list(spPr).index(solid) if solid is not None else len(list(spPr))
+    if solid is not None:
+        spPr.remove(solid)
+    pos = " ".join(
+        f'<a:gs pos="{int(p*1000)}"><a:srgbClr val="{c}"/></a:gs>'
+        for p, c in stops
+    )
+    grad_xml = (
+        f'<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:gsLst>{pos}</a:gsLst>'
+        f'<a:lin ang="{int(angle_deg*60000)}" scaled="1"/>'
+        f'</a:gradFill>'
+    )
+    from lxml import etree
+    grad = etree.fromstring(grad_xml)
+    spPr.insert(idx, grad)
+
+
 def badge(s, x, y, w, text, fg, bg, size=11):
     sh = rect(s, x, y, w, Inches(0.32), bg, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5)
     tf = sh.text_frame
@@ -152,30 +176,39 @@ def badge(s, x, y, w, text, fg, bg, size=11):
     return sh
 
 
-# ═══════════ 1. ТИТУЛ (тёмный) ═══════════
+# ═══════════ 1. ТИТУЛ (светлый градиент) ═══════════
+RED     = RGBColor(0xDC, 0x26, 0x26)
+RED_SOFT= RGBColor(0xFB, 0xE9, 0xE7)
+GRAY_T  = RGBColor(0xF0, 0xEF, 0xEC)
+
 s = prs.slides.add_slide(BLANK)
-rect(s, 0, 0, SW, SH, DARK)
-# акцентные пятна
-rect(s, Inches(9.6), Inches(-1.6), Inches(6), Inches(6), ACCENT, shape=MSO_SHAPE.OVAL)
-rect(s, Inches(10.9), Inches(-0.9), Inches(6), Inches(6), RGBColor(0x2A,0x26,0x55), shape=MSO_SHAPE.OVAL)
-rect(s, Inches(-1.4), Inches(5.9), Inches(4.4), Inches(4.4), RGBColor(0x26,0x22,0x4A), shape=MSO_SHAPE.OVAL)
-rect(s, Inches(0.55), Inches(0.55), Inches(0.55), Pt(4), ACCENT)
-txt(s, Inches(0.55), Inches(0.72), Inches(6), Inches(0.35),
-    [{"t": "МДК.01.13 · УПРАВЛЕНИЕ ПРОГРАММНЫМИ ПРОЕКТАМИ", "size": 11, "bold": True, "color": ACCENT2}])
-txt(s, Inches(0.55), Inches(2.5), Inches(11.5), Inches(2.2), [
-    {"t": "Студенческий", "font": SERIF, "size": 60, "color": CREAM, "space_after": 0},
-    {"t": "планер", "font": SERIF, "size": 60, "color": ACCENT2, "space_after": 0},
+bg1 = rect(s, 0, 0, SW, SH, PAPER)
+grad_fill(bg1, [(0.0, "FFFFFF"), (0.55, "F4F3F0"), (1.0, "F8E4E1")], angle_deg=35)
+# декоративные мягкие пятна
+rect(s, Inches(9.9), Inches(-1.7), Inches(6), Inches(6), RED_SOFT, shape=MSO_SHAPE.OVAL)
+rect(s, Inches(11.1), Inches(-0.8), Inches(5.4), Inches(5.4), GRAY_T, shape=MSO_SHAPE.OVAL)
+rect(s, Inches(-1.5), Inches(5.8), Inches(4.6), Inches(4.6), RGBColor(0xF1,0xEE,0xEA), shape=MSO_SHAPE.OVAL)
+# красная метка-логотип
+mark = rect(s, Inches(0.55), Inches(0.6), Inches(0.62), Inches(0.62), RED, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.22)
+txt(s, Inches(0.55), Inches(0.6), Inches(0.62), Inches(0.62),
+    [{"t": "П", "font": SERIF, "size": 22, "bold": True, "color": RGBColor(0xFF,0xFF,0xFF), "align": PP_ALIGN.CENTER}],
+    anchor=MSO_ANCHOR.MIDDLE)
+txt(s, Inches(1.35), Inches(0.62), Inches(6), Inches(0.35),
+    [{"t": "МДК.01.13 · УПРАВЛЕНИЕ ПРОГРАММНЫМИ ПРОЕКТАМИ", "size": 11, "bold": True, "color": MUTED}])
+txt(s, Inches(0.55), Inches(2.6), Inches(11.5), Inches(2.2), [
+    {"t": "Студенческий", "font": SERIF, "size": 62, "color": INK, "space_after": 0},
+    {"t": "планер", "font": SERIF, "size": 62, "color": RED, "space_after": 0},
 ])
-txt(s, Inches(0.55), Inches(4.75), Inches(10), Inches(0.8), [
+txt(s, Inches(0.55), Inches(4.85), Inches(10), Inches(0.8), [
     {"t": "Веб-сервис, который собирает учебные задачи и дедлайны в одном месте "
           "и подсказывает приоритет с помощью локальной языковой модели.",
-     "size": 17, "color": RGBColor(0xB5,0xB0,0xA4), "line_spacing": 1.25},
+     "size": 17, "color": MUTED, "line_spacing": 1.25},
 ])
-rect(s, Inches(0.55), Inches(6.15), Inches(12.2), Pt(1), RGBColor(0x33,0x30,0x28))
-txt(s, Inches(0.55), Inches(6.35), Inches(12), Inches(0.9), [
+rect(s, Inches(0.55), Inches(6.2), Inches(1.4), Pt(4), RED)
+txt(s, Inches(0.55), Inches(6.42), Inches(12), Inches(0.9), [
     {"t": "Кошкин Артём — руководитель проекта, Backend, тестировщик      ·      "
           "Гайнутдинов Рузаль — Frontend, аналитик / технический писатель",
-     "size": 14, "color": CREAM},
+     "size": 14, "color": INK},
     {"t": "Защита проекта · декабрь 2026", "size": 12, "color": FAINT, "space_before": 4},
 ])
 PAGE[0] += 1
@@ -422,18 +455,21 @@ txt(s, Inches(7.2), y + Inches(0.85), Inches(5.2), Inches(3.6), [
      "space_after": 12} for t in lim_items
 ])
 
-# ═══════════ 10. ФИНАЛ ═══════════
+# ═══════════ 10. ФИНАЛ (светлый градиент) ═══════════
 s = prs.slides.add_slide(BLANK)
-rect(s, 0, 0, SW, SH, DARK)
-rect(s, Inches(9.8), Inches(-1.8), Inches(6), Inches(6), ACCENT, shape=MSO_SHAPE.OVAL)
-rect(s, Inches(-1.2), Inches(5.7), Inches(4), Inches(4), RGBColor(0x26,0x22,0x4A), shape=MSO_SHAPE.OVAL)
-txt(s, Inches(0.55), Inches(2.7), Inches(12), Inches(1.6), [
-    {"t": "Спасибо за внимание", "font": SERIF, "size": 54, "color": CREAM},
+bg10 = rect(s, 0, 0, SW, SH, PAPER)
+grad_fill(bg10, [(0.0, "FFFFFF"), (0.55, "F4F3F0"), (1.0, "F8E4E1")], angle_deg=145)
+rect(s, Inches(9.9), Inches(-1.7), Inches(6), Inches(6), RED_SOFT, shape=MSO_SHAPE.OVAL)
+rect(s, Inches(11.1), Inches(-0.8), Inches(5.4), Inches(5.4), GRAY_T, shape=MSO_SHAPE.OVAL)
+rect(s, Inches(-1.5), Inches(5.8), Inches(4.6), Inches(4.6), RGBColor(0xF1,0xEE,0xEA), shape=MSO_SHAPE.OVAL)
+txt(s, Inches(0.55), Inches(2.75), Inches(12), Inches(1.6), [
+    {"t": "Спасибо за внимание", "font": SERIF, "size": 56, "color": INK},
 ])
-txt(s, Inches(0.55), Inches(4.35), Inches(11), Inches(0.5), [
-    {"t": "Вопросы?", "font": SERIF, "size": 26, "color": ACCENT2},
+txt(s, Inches(0.55), Inches(4.45), Inches(11), Inches(0.5), [
+    {"t": "Вопросы?", "font": SERIF, "size": 28, "color": RED},
 ])
-txt(s, Inches(0.55), Inches(6.3), Inches(12), Inches(0.4), [
+rect(s, Inches(0.57), Inches(5.35), Inches(1.1), Pt(4), RED)
+txt(s, Inches(0.55), Inches(5.6), Inches(12), Inches(0.4), [
     {"t": "Студенческий планер · FastAPI + SQLite + Ollama · docs/Student_Planner_zashchita.pptx",
      "size": 12, "color": FAINT},
 ])
