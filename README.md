@@ -10,11 +10,44 @@
 
 ## Запуск
 
+### Windows
+
+Требования: Python 3.11+ (с python.org, при установке отметить
+«Add python.exe to PATH») и Git для Windows.
+
+```powershell
+git clone https://github.com/drec-stack/student-planner.git
+cd student-planner
 python -m venv venv
-source venv/bin/activate      # macOS/Linux
+.\venv\Scripts\activate
 pip install -r requirements.txt
-ollama pull gemma3:4b         # модель для ИИ-подсказки приоритета
+```
+
+Если `python` не находится — используйте лаунчер `py -3` вместо `python`.
+
+Запуск в браузере:
+
+```powershell
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Или десктопное окно (pywebview):
+
+```powershell
+pip install -r requirements-desktop.txt
+python app/desktop.py
+```
+
+Остановить сервер — `Ctrl+C` в том же окне PowerShell.
+
+### macOS / Linux
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 uvicorn app.main:app --reload
+```
 
 Открыть: http://127.0.0.1:8000
 Документация API: http://127.0.0.1:8000/docs
@@ -24,9 +57,15 @@ uvicorn app.main:app --reload
 
 ## Модель
 
-Нужна Ollama и модель gemma3:4b (меняется через `OLLAMA_MODEL`,
-адрес сервера — через `OLLAMA_URL`). Если Ollama недоступна,
-подсказка приоритета переключается на эвристическую (`source: heuristic`).
+Нужна [Ollama](https://ollama.com) и модель gemma3:4b:
+
+```bash
+ollama pull gemma3:4b
+```
+
+Модель меняется через `OLLAMA_MODEL`, адрес сервера — через `OLLAMA_URL`.
+Если Ollama недоступна, подсказка приоритета переключается на
+эвристическую (`source: heuristic`).
 
 ## Хранение
 
