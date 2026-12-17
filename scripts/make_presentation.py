@@ -133,7 +133,6 @@ def slide(bg=PAPER):
     """Обычный слайд: фон + верхняя красная линейка + футер с номером."""
     s = prs.slides.add_slide(BLANK)
     rect(s, 0, 0, SW, SH, bg)
-    rect(s, 0, 0, SW, Inches(0.09), RED)
     PAGE[0] += 1
     txt(s, Inches(0.55), Inches(7.08), Inches(8), Inches(0.3),
         [{"t": "СТУДЕНЧЕСКИЙ ПЛАНЕР", "size": 9, "color": FAINT, "bold": True}])
@@ -194,7 +193,6 @@ def bullet(s, x, y, w, items, color=INK, gap=10, size=13, mark_color=RED):
 s = prs.slides.add_slide(BLANK)
 bg = rect(s, 0, 0, SW, SH, WHITE)
 grad_fill(bg, [(0.0, "FFFFFF"), (0.6, "FAFAF8"), (1.0, "FBE9EA")], angle_deg=120)
-rect(s, Inches(0.0), Inches(0), SW, Inches(0.16), RED)
 rect(s, Inches(9.6), Inches(-1.5), Inches(5.5), Inches(5.5), GREY_P, shape=MSO_SHAPE.OVAL)
 rect(s, Inches(11.4), Inches(4.6), Inches(4.2), Inches(4.2), RED_SOFT, shape=MSO_SHAPE.OVAL)
 # логотип-метка
@@ -490,7 +488,6 @@ txt(s, Inches(7.2), y + Inches(0.85), Inches(5.2), Inches(3.7), [
 s = prs.slides.add_slide(BLANK)
 bg10 = rect(s, 0, 0, SW, SH, WHITE)
 grad_fill(bg10, [(0.0, "FFFFFF"), (0.55, "FAFAF8"), (1.0, "FBE9EA")], angle_deg=240)
-rect(s, Inches(0.0), Inches(SH - Inches(0.16)), SW, Inches(0.16), RED)
 rect(s, Inches(-1.5), Inches(-1.5), Inches(6), Inches(6), GREY_P, shape=MSO_SHAPE.OVAL)
 rect(s, Inches(9.0), Inches(4.4), Inches(5), Inches(5), RED_SOFT, shape=MSO_SHAPE.OVAL)
 txt(s, Inches(0.55), Inches(2.55), Inches(12), Inches(1.6), [
