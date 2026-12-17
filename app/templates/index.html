@@ -505,7 +505,7 @@
         Добавьте первую в форме выше — она появится здесь и в обзоре недели.
       </div>
       <div class="list-error" id="listError" hidden>
-        <span>Не удалось загрузить список задач.</span>
+        <span id="listErrorText">Не удалось загрузить список задач.</span>
         <button type="button" id="retryBtn" class="btn-ghost">Повторить</button>
       </div>
     </div>
@@ -728,6 +728,9 @@ async function load() {
     list.innerHTML = '';
     empty.hidden = true;
     counter.textContent = '';
+    $('listErrorText').textContent = e.status
+      ? 'Не удалось загрузить список задач.'
+      : 'Сервер недоступен — проверьте, что приложение запущено.';
     listError.hidden = false;
   }
 }
